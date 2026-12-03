@@ -86,7 +86,7 @@ public class MarketplaceApiMapper {
         return new MarketplacePopularSuppliersResponse(items);
     }
 
-    private MarketplaceProductResponse toProductResponse(
+    public MarketplaceProductResponse toProductResponse(
             Product product,
             String supplierName,
             List<ProductLocalization> localizations,
