@@ -1,0 +1,371 @@
+.page {
+  display: grid;
+  min-height: 100vh;
+  grid-template-columns: minmax(0, 1.08fr) minmax(520px, 0.92fr);
+  background: #fffaf7;
+  color: #121417;
+}
+
+.hero {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  background-color: #f0440a;
+  background-position: center 80%;
+  background-size: 100%;
+  background-repeat: no-repeat;
+  color: white;
+  isolation: isolate;
+  padding: 2.2rem 3.8rem;
+}
+
+.hero::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+/* background:
+  linear-gradient(
+    90deg,
+    rgba(240, 68, 10, 0.26),
+    rgba(240, 68, 10, 0.20) 58%
+  ),
+  linear-gradient(
+    180deg,
+    rgba(240, 68, 10, 0.12),
+    rgba(88, 28, 12, 0.16)
+  );
+  content: ""; */
+}
+
+.brandRow {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.brandIcon {
+  display: flex;
+  width: 3.4rem;
+  height: 3.4rem;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(255, 255, 255, 0.86);
+  border-radius: 999px;
+}
+
+.brandName {
+  font-size: 2rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.brandMeta {
+  margin-top: 0.35rem;
+  font-size: 0.55rem;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+}
+
+.languageTabs {
+  position: absolute;
+  top: 1.55rem;
+  right: 1.8rem;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(5.6rem, 1fr));
+  gap: 0.25rem;
+  width: min(22rem, calc(100% - 3.6rem));
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 0.75rem;
+  background: rgba(255, 255, 255, 0.82);
+  padding: 0.32rem;
+  box-shadow: 0 14px 28px rgba(109, 40, 18, 0.12);
+  backdrop-filter: blur(12px);
+}
+
+.languageTab,
+.languageTabActive {
+  display: flex;
+  height: 2.65rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.55rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #7a726d;
+  transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.languageTab:hover,
+.languageTabActive {
+  background: white;
+  color: #e74913;
+  box-shadow: 0 7px 18px rgba(109, 40, 18, 0.08);
+}
+
+.heroCopy {
+  position: relative;
+  z-index: 2;
+  max-width: 46rem;
+  margin-top: 2rem;
+}
+
+.heroCopy h1 {
+  margin: 0;
+  font-size: clamp(2.2rem, 3.4vw, 3rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+  color: #fffdf9;
+}
+
+.heroCopy p {
+  max-width: 43rem;
+  margin-top: 0.5rem;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.6;
+  color: #fff7f1;
+}
+
+.featureBar {
+  position: absolute;
+  right: 3.8rem;
+  bottom: 1.7rem;
+  left: 3.8rem;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 0.85rem;
+  background: rgba(49, 42, 42, 0.22);
+  box-shadow: 0 16px 42px rgba(80, 28, 10, 0.2);
+  backdrop-filter: none;
+}
+
+.featureItem {
+  display: flex;
+  min-height: 6.6rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.75rem;
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+  text-align: center;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.featureItem:last-child {
+  border-right: 0;
+}
+
+.formPane {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 18% 14%, rgba(255, 246, 240, 0.96), transparent 32%),
+    #fffaf7;
+  padding: 2rem;
+}
+
+.authCard {
+  width: min(100%, 35.2rem);
+  border: 1px solid #e2e3e6;
+  border-radius: 1.05rem;
+  background: white;
+  padding: 1.75rem 2.15rem 1.35rem;
+  box-shadow: 0 22px 55px rgba(98, 46, 25, 0.1);
+}
+
+.cardHeader {
+  margin-bottom: 1.05rem;
+  text-align: center;
+}
+
+.cardHeader h2 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.cardHeader p {
+  margin-top: 0.45rem;
+  color: #6f7279;
+  font-size: 0.97rem;
+}
+
+.clerkFrame :global(.cl-rootBox),
+.clerkFrame :global(.cl-cardBox),
+.clerkFrame :global(.cl-card) {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+.clerkFrame :global(.cl-cardBox),
+.clerkFrame :global(.cl-card) {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.clerkFrame :global(.cl-card) {
+  gap: 0.85rem !important;
+  padding: 0 !important;
+}
+
+.clerkFrame :global(.cl-header),
+.clerkFrame :global(.cl-footer),
+.clerkFrame :global(.cl-footerPages) {
+  display: none !important;
+}
+
+.clerkFrame :global(.cl-main),
+.clerkFrame :global(.cl-form),
+.clerkFrame :global(.cl-socialButtons) {
+  gap: 0.8rem !important;
+}
+
+.clerkFrame :global(.cl-formFieldInput) {
+  box-shadow: inset 0 0 0 1px transparent !important;
+}
+
+.clerkFrame :global(.cl-formFieldInput:focus) {
+  box-shadow: 0 0 0 3px rgba(240, 68, 10, 0.12) !important;
+}
+
+.clerkFrame :global(.cl-dividerRow) {
+  margin: 0.2rem 0 !important;
+}
+
+.clerkFrame :global(.cl-formButtonPrimary) {
+  background: #f0440a !important;
+  border: 1px solid #f0440a !important;
+  border-color: #f0440a !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+.clerkFrame :global(.cl-formButtonPrimary:hover),
+.clerkFrame :global(.cl-formButtonPrimary:focus) {
+  background: #d93c08 !important;
+  border-color: #d93c08 !important;
+  box-shadow: none !important;
+}
+
+.switchText {
+  margin-top: 0.85rem;
+  border-bottom: 1px solid #eceef1;
+  padding-bottom: 0.85rem;
+  text-align: center;
+  color: #747780;
+  font-size: 0.9rem;
+}
+
+.switchText a {
+  color: #f0440a;
+  font-weight: 700;
+}
+
+.secureLine {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding-top: 0.55rem;
+  color: #9aa0aa;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+@media (max-width: 1100px) {
+  .page {
+    grid-template-columns: 1fr;
+  }
+
+  .hero {
+    min-height: 34rem;
+  }
+
+  .formPane {
+    min-height: auto;
+    padding: 2rem 1.2rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .hero {
+    min-height: 31rem;
+    padding: 1.5rem;
+  }
+
+  .brandName {
+    font-size: 1.55rem;
+  }
+
+  .brandMeta {
+    font-size: 0.48rem;
+  }
+
+  .languageTabs {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: 100%;
+    margin-top: 1.2rem;
+  }
+
+  .heroCopy {
+    margin-top: 2rem;
+  }
+
+  .heroCopy h1 {
+    font-size: 2.55rem;
+  }
+
+  .heroCopy p {
+    font-size: 1rem;
+  }
+
+  .featureBar {
+    right: 1.5rem;
+    bottom: 1.3rem;
+    left: 1.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .featureItem {
+    min-height: 4.9rem;
+    font-size: 0.85rem;
+  }
+
+  .authCard {
+    padding: 1.45rem;
+  }
+}
+
+@media (max-height: 760px) and (min-width: 1101px) {
+  .hero {
+    padding-top: 1.5rem;
+  }
+
+  .heroCopy {
+    margin-top: 2.6rem;
+  }
+
+  .featureItem {
+    min-height: 5.2rem;
+  }
+
+  .authCard {
+    padding: 1.35rem 2rem 1rem;
+  }
+}

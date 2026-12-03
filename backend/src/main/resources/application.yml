@@ -1,0 +1,47 @@
+spring:
+  config:
+    # Load local development credentials when the backend is run from backend/.
+    # Docker Compose already provides the same values as environment variables.
+    import: optional:file:../.env[.properties]
+  profiles:
+    default: dev
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:${DB_URL:jdbc:postgresql://localhost:5432/b2bvista}}
+    username: ${SPRING_DATASOURCE_USERNAME:${DB_USERNAME:postgres}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${DB_PASSWORD:postgres}}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${CLERK_ISSUER_URI:}
+          jwk-set-uri: ${CLERK_JWK_SET_URI:}
+  servlet:
+    multipart:
+      max-file-size: 15MB
+      max-request-size: 15MB
+
+logging:
+  structured:
+    format:
+      console: ecs
+
+storage:
+  stub: ${STORAGE_STUB:false}
+  image:
+    mode: ${STORAGE_IMAGE_MODE:cloudinary}
+    max-file-size-bytes: ${STORAGE_IMAGE_MAX_FILE_SIZE_BYTES:5242880}
+    folder: ${STORAGE_IMAGE_FOLDER:b2b-vista/products}
+
+clerk:
+  secret-key: ${CLERK_SECRET_KEY:}
+  api-url: ${CLERK_API_URL:https://api.clerk.com}
+
+cloudinary:
+  cloud-name: ${CLOUDINARY_CLOUD_NAME:}
+  api-key: ${CLOUDINARY_API_KEY:}
+  api-secret: ${CLOUDINARY_API_SECRET:}

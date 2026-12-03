@@ -1,0 +1,12 @@
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+logging:
+  level:
+    com.b2bvista.backend: DEBUG
+    org.hibernate.SQL: DEBUG
+
+storage:
+  stub: ${STORAGE_STUB:true}

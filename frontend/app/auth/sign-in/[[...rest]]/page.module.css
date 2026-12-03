@@ -1,0 +1,77 @@
+.authPage {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.authPanel {
+  max-width: 540px;
+}
+
+.authCard :global(.cl-rootBox),
+.authCard :global(.cl-cardBox),
+.authCard :global(.cl-card) {
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 0 !important;
+}
+
+.authCard :global(.cl-cardBox),
+.authCard :global(.cl-card) {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.authCard :global(.cl-card) {
+  gap: 0.8rem !important;
+  padding: 0 !important;
+}
+
+.authCard :global(.cl-header),
+.authCard :global(.cl-footerPages),
+.authCard :global(.cl-internal-b3fm6y) {
+  display: none !important;
+}
+
+.authCard :global(.cl-main) {
+  gap: 0.85rem !important;
+}
+
+.authCard :global(.cl-socialButtons),
+.authCard :global(.cl-form) {
+  gap: 0.7rem !important;
+}
+
+.authCard :global(.cl-socialButtonsBlockButton),
+.authCard :global(.cl-formFieldInput) {
+  min-height: 3rem !important;
+}
+
+.authCard :global(.cl-formButtonPrimary) {
+  min-height: 3.1rem !important;
+}
+
+.authCard :global(.cl-dividerRow) {
+  margin-block: 0.15rem !important;
+}
+
+.authCard :global(.cl-footer) {
+  margin-top: 0.65rem !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+.authCard :global(.cl-footerAction) {
+  padding: 0 !important;
+}
+
+@media (max-height: 760px) and (min-width: 1024px) {
+  .authCard :global(.cl-socialButtonsBlockButton),
+  .authCard :global(.cl-formFieldInput) {
+    min-height: 2.65rem !important;
+  }
+
+  .authCard :global(.cl-formButtonPrimary) {
+    min-height: 2.8rem !important;
+  }
+}

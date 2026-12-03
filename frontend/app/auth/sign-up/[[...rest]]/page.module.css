@@ -1,0 +1,16 @@
+.page { font-family: Arial, Helvetica, sans-serif; }
+.authPanel { max-width:540px; }
+.label { display:block; margin-bottom:.3rem; font-size:.78rem; font-weight:500; color:#242424; }
+.input,.inputWithAction,.inputPlain { height:2.8rem; width:100%; border:1px solid #d9dade; border-radius:8px; background:#fff; font-size:.85rem; outline:none; transition:.15s; }
+.input { padding:0 1rem 0 2.75rem; }
+.inputWithAction { padding:0 2.75rem; }
+.inputPlain { padding:0 1rem; text-align:center; letter-spacing:.2em; }
+.input:focus,.inputWithAction:focus,.inputPlain:focus { border-color:#f0440a; box-shadow:0 0 0 2px rgb(240 68 10 / 10%); }
+.leadingIcon,.leadingIconMuted { position:absolute; left:.9rem; top:50%; width:1.1rem; height:1.1rem; transform:translateY(-50%); pointer-events:none; }
+.leadingIcon { color:#f0440a; }.leadingIconMuted { color:#7b7d86; }
+.trailingButton { position:absolute; right:.9rem; top:50%; transform:translateY(-50%); color:#7b7d86; }.trailingButton:hover { color:#f0440a; }.trailingButton svg { width:1.1rem; height:1.1rem; }
+.rule { display:flex; min-height:1.45rem; align-items:center; gap:.2rem; border:1px solid #e0e1e4; border-radius:5px; padding:.12rem .25rem; color:#777983; font-size:.5rem; line-height:.6rem; }
+.ruleValid { border-color:#a8d5b6; background:#f2fbf5; color:#278449; }
+.primaryButton { height:3rem; width:100%; border-radius:8px; background:#f0440a; color:white; font-size:.95rem; font-weight:600; transition:.15s; }.primaryButton:hover { background:#d93c08; }.primaryButton:disabled { opacity:.65; cursor:wait; }
+.googleButton { display:flex; height:3rem; width:100%; align-items:center; justify-content:center; gap:.75rem; border:1px solid #d9dade; border-radius:8px; background:white; color:#292a2f; font-size:.9rem; font-weight:500; transition:.15s; }.googleButton:hover { border-color:#c8c9cd; background:#fff9f6; }
+@media (max-height:760px) and (min-width:1024px) { .input,.inputWithAction,.inputPlain { height:2.55rem; }.primaryButton { height:2.55rem; }.rule { min-height:1.7rem; } }

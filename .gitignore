@@ -1,0 +1,40 @@
+# Core dependencies & Tooling
+node_modules/
+.pnpm-store/
+.yarn/
+
+# Next.js frontend builds
+frontend/.next/
+frontend/out/
+frontend/build/
+
+# Spring Boot backend builds
+backend/target/
+backend/.gradle/
+backend/build/
+*.jar
+*.war
+
+# IDE & System Files
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+.DS_Store
+Thumbs.db
+graphify-out/*
+
+
+# Environments & Secrets
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.local
+
+# Docker local runtime data
+docker/postgres_data/

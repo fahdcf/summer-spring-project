@@ -1,0 +1,18 @@
+spring:
+  config:
+    activate:
+      on-profile: ci
+
+storage:
+  # Hard-enforce stub storage in CI to prevent Cloudinary external calls
+  stub: true
+
+cloudinary:
+  cloud-name: stub-cloud
+  api-key: stub-key
+  api-secret: stub-secret
+
+logging:
+  structured:
+    format:
+      console: ecs
