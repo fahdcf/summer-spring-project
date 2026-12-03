@@ -41,6 +41,7 @@ vi.mock("@/src/redux/api/cartApi", () => ({
 describe("Checkout", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    window.sessionStorage.clear();
     mocks.address = "12 Market Street";
   });
 
@@ -48,11 +49,13 @@ describe("Checkout", () => {
     mocks.checkout
       .mockReturnValueOnce({ unwrap: () => Promise.reject({ status: "FETCH_ERROR" }) })
       .mockReturnValueOnce({ unwrap: () => Promise.resolve({ groupId: "receipt" }) });
-    render(<CheckoutPage locale="en" />);
+    const { unmount } = render(<CheckoutPage locale="en" />);
     const confirm = screen.getByRole("button", { name: "Confirm order" });
     fireEvent.click(confirm);
     await screen.findByRole("alert");
-    fireEvent.click(confirm);
+    unmount();
+    render(<CheckoutPage locale="en" />);
+    fireEvent.click(screen.getByRole("button", { name: "Confirm order" }));
 
     await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/en/establishment/orders"));
     expect(mocks.checkout).toHaveBeenCalledTimes(2);

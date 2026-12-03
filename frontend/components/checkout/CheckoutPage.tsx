@@ -50,6 +50,20 @@ const copy = {
   },
 } satisfies Record<Locale, Record<string, string>>;
 
+function getCheckoutKey(cartId: string, version: string | null) {
+  const storageKey = `b2b-vista:checkout:${cartId}`;
+  const prefix = `${version ?? ""}|`;
+  const generated = window.crypto.randomUUID();
+  try {
+    const existing = window.sessionStorage.getItem(storageKey);
+    if (existing?.startsWith(prefix)) return existing.slice(prefix.length);
+    window.sessionStorage.setItem(storageKey, prefix + generated);
+  } catch {
+    // The in-memory attempt still supports retries when session storage is unavailable.
+  }
+  return generated;
+}
+
 export function CheckoutPage({ locale }: { locale: Locale }) {
   const text = copy[locale];
   const router = useRouter();
@@ -74,7 +88,7 @@ export function CheckoutPage({ locale }: { locale: Locale }) {
     setErrorMessage("");
     const cartVersion = cart.data.updatedAt;
     if (!attempt.current || attempt.current.cartVersion !== cartVersion) {
-      attempt.current = { cartVersion, key: window.crypto.randomUUID() };
+      attempt.current = { cartVersion, key: getCheckoutKey(cart.data.id, cartVersion) };
     }
     try {
       await checkout({ key: attempt.current.key, cartUpdatedAt: cartVersion, notes }).unwrap();

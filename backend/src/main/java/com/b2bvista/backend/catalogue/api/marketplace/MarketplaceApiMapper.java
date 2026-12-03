@@ -1,7 +1,5 @@
 package com.b2bvista.backend.catalogue.api.marketplace;
 
-import com.b2bvista.backend.application.port.out.OrganizationRepositoryPort;
-import com.b2bvista.backend.domain.model.Organization;
 import com.b2bvista.backend.domain.model.Product;
 import com.b2bvista.backend.domain.model.ProductLocalization;
 import com.b2bvista.backend.domain.model.enums.PreferredLocale;
@@ -9,7 +7,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -21,12 +18,6 @@ import java.util.stream.Collectors;
  */
 @Component
 public class MarketplaceApiMapper {
-
-    private final OrganizationRepositoryPort organizationRepositoryPort;
-
-    public MarketplaceApiMapper(OrganizationRepositoryPort organizationRepositoryPort) {
-        this.organizationRepositoryPort = organizationRepositoryPort;
-    }
 
     public MarketplaceProductsPageResponse toPageResponse(
             Page<Product> products,
@@ -102,7 +93,7 @@ public class MarketplaceApiMapper {
             List<UUID> categoryIds,
             PreferredLocale preferredLocale
     ) {
-        String title = selectLocalizedTitle(localizations, preferredLocale);
+        String title = selectLocalizedTitle(localizations, preferredLocale, product.name());
         String description = selectLocalizedDescription(localizations, preferredLocale);
 
         return new MarketplaceProductResponse(
@@ -121,7 +112,7 @@ public class MarketplaceApiMapper {
         );
     }
 
-    private String selectLocalizedTitle(List<ProductLocalization> localizations, PreferredLocale preferredLocale) {
+    private String selectLocalizedTitle(List<ProductLocalization> localizations, PreferredLocale preferredLocale, String productName) {
         // Try preferred locale
         Optional<String> title = localizations.stream()
                 .filter(loc -> preferredLocale.code().equalsIgnoreCase(loc.language()))
@@ -149,7 +140,7 @@ public class MarketplaceApiMapper {
                 .map(ProductLocalization::name)
                 .filter(n -> n != null && !n.isBlank())
                 .findFirst()
-                .orElse("Untitled");
+                .orElse(productName);
     }
 
     private String selectLocalizedDescription(List<ProductLocalization> localizations, PreferredLocale preferredLocale) {

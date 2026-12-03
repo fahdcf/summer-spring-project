@@ -1,5 +1,6 @@
-import { UserButton } from "@clerk/nextjs";
-import { auth } from "@clerk/nextjs/server";
+"use client";
+
+import { UserButton, useAuth } from "@clerk/nextjs";
 import Link from "next/link";
 import { ShoppingBasket } from "lucide-react";
 import { LanguageSwitcher } from "@/components/i18n/locale-switcher";
@@ -11,8 +12,8 @@ type AppHeaderProps = {
   messages: Messages;
 };
 
-export async function AppHeader({ locale, messages }: AppHeaderProps) {
-  const { userId } = await auth();
+export function AppHeader({ locale, messages }: AppHeaderProps) {
+  const { isSignedIn } = useAuth();
 
   return (
     <header className="border-b border-slate-100 bg-white">
@@ -39,7 +40,7 @@ export async function AppHeader({ locale, messages }: AppHeaderProps) {
         <div className="flex items-center gap-3">
           <LanguageSwitcher currentLocale={locale} labels={messages.navigation} />
 
-          {!userId ? (
+          {!isSignedIn ? (
             <div className="hidden items-center gap-3 sm:flex">
               <Link
                 className="inline-flex h-11 items-center justify-center rounded-lg border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-50"

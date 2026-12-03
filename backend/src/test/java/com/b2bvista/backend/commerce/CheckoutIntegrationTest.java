@@ -80,7 +80,8 @@ class CheckoutIntegrationTest {
 
     @Test
     void buyerAndSupplierCompleteAnOrderAndAuditItsHistory() throws Exception {
-        mvc.perform(get("/api/v1/marketplace/products/{id}", product)).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/marketplace/products/{id}", product)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Olive oil"));
         mvc.perform(get("/api/v1/establishment/orders")).andExpect(status().isUnauthorized());
         add(product, 2);
         add(secondProduct, 1);
