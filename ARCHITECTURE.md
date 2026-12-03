@@ -529,6 +529,32 @@ All DTOs reside in `catalogue.api` (not a sub-package):
 - `@Operation(summary = "...")` on each method
 - `@ApiResponses` for `401`, `403`, `404`, `409`, `201` response documentation
 
+## Ordering and fulfillment
+
+### Checkout transaction
+
+The API reads the establishment and buyer from the authenticated tenant. The request can carry notes and the last reviewed cart timestamp. It does not carry product prices, quantities, supplier IDs, commission rates or a delivery address. Cart writes and checkout take the same PostgreSQL row lock. New carts use an insert with conflict handling before that lock.
+
+Checkout first checks for a previous order group with the same establishment, buyer and UUID idempotency key. A successful retry returns the original receipt. A fresh operation compares the reviewed timestamp if supplied, validates the established delivery address and rechecks the live catalogue and suppliers. The cart price is captured at add time and remains the amount charged for that line. Live currency must still match, and all lines in a checkout share one currency.
+
+The service creates one order group per submission and one child order per supplier, consistent with the existing non-null foreign key. It stores the delivery address, optional notes, a user snapshot and a product snapshot per line. The order subtotal is the sum of line totals. The commission amount is the subtotal multiplied by the rate, rounded half-up to two decimal places. The transaction writes the initial audit events and clears the cart. A failure rolls back both orders and cart changes. PostgreSQL's default READ COMMITTED isolation is used with the cart row lock.
+
+Migration V012 preserves existing orders, backfills their unique reference numbers and adds columns for delivery snapshots, rate and idempotency. Old orders without a captured address continue to be readable.
+
+### Order lifecycle and access
+
+- Buyer orders are selected by establishment organization. Supplier orders are selected by the assigned supplier organization. Cross-organization order IDs return HTTP 404.
+- Owners, managers and staff can read their organization's orders. Owners and managers can change order status.
+- Buyers can cancel pending orders. Suppliers can decline a pending order or advance it through CONFIRMED, IN_PREPARATION, SHIPPED and DELIVERED. Both sides lock the order row for transitions.
+- Each accepted change appends a status event with a snapshot of the actor. Commission becomes earned on delivery and cancelled on cancellation. The original amount and rate remain fixed for reporting.
+- Platform administrators configure the global rate and report by UTC date range, supplier, status and currency. A new rate affects future orders. Settlement stays outside the application.
+
+### Integration boundaries
+
+Public marketplace GET routes exclude products from deleted or inactive suppliers. A visitor without a Clerk session can load the public storefront without a Clerk server request. Protected routes derive organization and role from PostgreSQL after Clerk JWT validation. The browser scopes its Redux session cache to the active Clerk session. Webhook verification checks the raw body, the Svix headers and timestamp tolerance. [Clerk webhook documentation](https://clerk.com/docs/guides/development/webhooks/overview)
+
+Docker gives server-rendered product pages an internal API URL. Browser JavaScript uses the public API URL compiled into the frontend. The frontend image build receives the publishable key as a build argument and excludes local environment files. The Clerk secret is supplied at runtime.
+
 ## Services (Docker Compose)
 
 - `backend` — Spring Boot application (port 8080)

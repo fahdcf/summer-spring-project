@@ -1,40 +1,10 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# B2B Vista frontend
 
-## Getting Started
+The Next.js App Router defines public pages and localized establishment and supplier portals under `app/[locale]`. Checkout and order screens use RTK Query for the REST API. Locale-specific layouts preserve French, English and Arabic, including Arabic right-to-left direction.
 
-First, run the development server:
+See the [root README](../README.md) for the API, Clerk and PostgreSQL setup. Copy `.env.example` to `.env.local`, then run `npm ci` and `npm run dev` with Node.js 24.15 or later in the Node 24 line.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Environment Variables
-
-- `NEXT_PUBLIC_API_URL` — base URL used by RTK Query for backend requests.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `NEXT_PUBLIC_API_URL` is how a browser reaches the API.
+- `SERVER_API_URL` is optional for local development. In Compose, it points to the API container for server-rendered product details.
+- Clerk's public key is compiled into the browser bundle. Load the secret key only into the server runtime.
+- Use `npm test`, `npx tsc --noEmit`, `npm run lint` and `npm run build`. The root README describes the Playwright fixtures.
