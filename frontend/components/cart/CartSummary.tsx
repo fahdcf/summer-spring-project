@@ -11,9 +11,10 @@ type CartSummaryProps = {
   totalAmount: string;
   currency: string;
   totalItems: number;
+  mixedCurrencies: boolean;
 };
 
-export function CartSummary({ locale, totalAmount, currency, totalItems }: CartSummaryProps) {
+export function CartSummary({ locale, totalAmount, currency, totalItems, mixedCurrencies }: CartSummaryProps) {
   const t = copy(locale);
 
   return (
@@ -24,7 +25,7 @@ export function CartSummary({ locale, totalAmount, currency, totalItems }: CartS
         </span>
         <h2 className="text-xl font-black text-slate-950">{t.summary}</h2>
       </div>
-      <div className="mt-6 space-y-4 border-y border-[#eee3db] py-5 text-sm">
+      {!mixedCurrencies && <div className="mt-6 space-y-4 border-y border-[#eee3db] py-5 text-sm">
         <div className="flex items-center justify-between gap-4 text-slate-600">
           <span>{t.items}</span>
           <span className="font-bold tabular-nums text-slate-950">{totalItems}</span>
@@ -35,20 +36,20 @@ export function CartSummary({ locale, totalAmount, currency, totalItems }: CartS
             {formatMoney(totalAmount, currency, locale)}
           </span>
         </div>
-      </div>
-      <Link
+      </div>}
+      {mixedCurrencies ? <p role="alert" className="mt-5 text-sm text-red-800">{t.currencyWarning}</p> : <Link
         className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#ff5b16] px-4 text-sm font-extrabold text-white transition hover:bg-[#e94d0d]"
         href={getLocalizedPath(locale, "/establishment/checkout")}
       >
         {t.checkout}
         <ArrowRight className="size-4 rtl:rotate-180" />
-      </Link>
+      </Link>}
     </aside>
   );
 }
 
 function copy(locale: Locale) {
-  if (locale === "fr") return { summary: "Récapitulatif", items: "Articles", total: "Total", checkout: "Passer commande" };
-  if (locale === "ar") return { summary: "ملخص الطلب", items: "المنتجات", total: "المجموع", checkout: "المتابعة إلى الدفع" };
-  return { summary: "Order summary", items: "Items", total: "Total", checkout: "Proceed to checkout" };
+  if (locale === "fr") return { summary: "Récapitulatif", items: "Articles", total: "Total", checkout: "Passer commande", currencyWarning: "Retirez les articles d’une autre devise avant de commander." };
+  if (locale === "ar") return { summary: "ملخص الطلب", items: "المنتجات", total: "المجموع", checkout: "متابعة الطلب", currencyWarning: "أزل المنتجات ذات العملة المختلفة قبل تأكيد الطلب." };
+  return { summary: "Order summary", items: "Items", total: "Total", checkout: "Proceed to checkout", currencyWarning: "Remove items in a different currency before placing an order." };
 }

@@ -85,7 +85,7 @@ async function fetchMarketplaceProduct(locale: Locale, id: string) {
 }
 
 function getApiBaseUrl() {
-  return (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080").replace(/\/$/, "");
+  return (process.env.SERVER_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080").replace(/\/$/, "");
 }
 
 function getEstablishmentMarketplaceLabel(locale: Locale) {

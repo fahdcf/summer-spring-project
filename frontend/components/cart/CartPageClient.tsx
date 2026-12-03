@@ -65,6 +65,7 @@ export function CartPageClient({ locale }: { locale: Locale }) {
     );
   }
 
+  const isMixedCurrency = new Set(cart.suppliers.flatMap((supplier) => supplier.lines.map((line) => line.currency))).size > 1;
   return (
     <div className="mx-auto w-full max-w-7xl py-6">
       <div className="mb-7">
@@ -90,7 +91,7 @@ export function CartPageClient({ locale }: { locale: Locale }) {
             />
           ))}
         </div>
-        <CartSummary currency={cart.currency} locale={locale} totalAmount={cart.totalAmount} totalItems={cart.totalItems} />
+        <CartSummary currency={cart.currency} locale={locale} totalAmount={cart.totalAmount} totalItems={cart.totalItems} mixedCurrencies={isMixedCurrency} />
       </div>
     </div>
   );

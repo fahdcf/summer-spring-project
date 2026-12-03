@@ -9,6 +9,7 @@ import { useState, type MouseEvent } from "react";
 import { type MarketplaceProduct } from "@/components/marketplace/ProductCard";
 import { getLocalizedPath, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { getCartErrorLabel } from "./EstablishmentAddToCartButton";
 import { useAddCartItemMutation } from "@/src/redux/api/cartApi";
 
 type EstablishmentProductCardProps = {
@@ -28,6 +29,7 @@ export function EstablishmentProductCard({
 }: EstablishmentProductCardProps) {
   const t = useTranslations("ProductCard");
   const [isAdded, setIsAdded] = useState(false);
+  const [error, setError] = useState(false);
   const [addCartItem, { isLoading: isAdding }] = useAddCartItemMutation();
   const addToCartLabel = getAddToCartLabel(locale, isAdded);
 
@@ -39,11 +41,12 @@ export function EstablishmentProductCard({
       return;
     }
 
+    setError(false);
     try {
       await addCartItem({ productId: product.id, quantity: 1 }).unwrap();
       setIsAdded(true);
     } catch {
-      // The cart page provides the detailed unavailable-product error state.
+      setError(true);
     }
   };
 
@@ -133,7 +136,7 @@ export function EstablishmentProductCard({
           type="button"
         >
           <Plus className="size-4" />
-          <span>{addToCartLabel}</span>
+          <span aria-live="polite">{error ? getCartErrorLabel(locale) : addToCartLabel}</span>
         </button>
       </div>
     </div>

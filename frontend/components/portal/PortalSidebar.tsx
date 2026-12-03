@@ -1,7 +1,7 @@
 'use client';
 
-import { useUser } from '@clerk/nextjs';
-import { FolderTree, LayoutDashboard, Package, ShoppingCart, Store, UtensilsCrossed, X } from 'lucide-react';
+import { useMe } from '@/hooks/useMe';
+import { ClipboardList, FolderTree, LayoutDashboard, Package, ShoppingCart, Store, UtensilsCrossed, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -13,9 +13,9 @@ type PortalSidebarProps = { locale: Locale; portal: PortalKind; open: boolean; o
 export function PortalSidebar({ locale, portal, open, onClose }: PortalSidebarProps) {
   const translations = portalTranslations[locale];
   const pathname = usePathname();
-  const { user } = useUser();
+  const { data: account } = useMe();
   const dashboardPath = `/${locale}/${portal}/dashboard`;
-  const metadataOrganizationName = user?.publicMetadata?.organizationName;
+  const metadataOrganizationName = account?.organizationName;
   const organizationName = typeof metadataOrganizationName === 'string' && metadataOrganizationName.trim() ? metadataOrganizationName : translations.organizationFallback;
   const isSupplier = portal === 'supplier';
   const spaceLabel = isSupplier ? localize(locale, 'Espace fournisseur', 'مساحة المورد', 'Supplier space') : localize(locale, 'Espace établissement', 'مساحة المؤسسة', 'Establishment space');
@@ -47,7 +47,8 @@ export function PortalSidebar({ locale, portal, open, onClose }: PortalSidebarPr
           <Link className={itemClass(`/${locale}/establishment/marketplace`)} href={`/${locale}/establishment/marketplace`} onClick={onClose}><Store className="size-5" />{translations.marketplace}</Link>
           <Link className={itemClass(`/${locale}/establishment/cart`)} href={`/${locale}/establishment/cart`} onClick={onClose}><ShoppingCart className="size-5" />{translations.cart}</Link>
         </>}
-        <DisabledNavigationItem icon={<ShoppingCart className="size-5" />} label={translations.orders} status={translations.comingSoon} />
+        <Link className={itemClass(`/${locale}/${portal}/orders`)} href={`/${locale}/${portal}/orders`} onClick={onClose}><ClipboardList className="size-5" />{translations.orders}</Link>
+        {account?.role === 'SUPERADMIN' && <Link className={itemClass(`/${locale}/admin/commission`)} href={`/${locale}/admin/commission`} onClick={onClose}><ClipboardList className="size-5" />{localize(locale, 'Commissions', 'العمولات', 'Commissions')}</Link>}
       </nav>
 
       <div className="mt-auto rounded-xl border border-[#eee4de] bg-[#fffdfb] px-4 py-3 text-xs leading-relaxed text-[#777]">
@@ -55,10 +56,6 @@ export function PortalSidebar({ locale, portal, open, onClose }: PortalSidebarPr
       </div>
     </aside>
   );
-}
-
-function DisabledNavigationItem({ icon, label, status }: { icon: React.ReactNode; label: string; status: string }) {
-  return <span aria-disabled="true" className="flex cursor-not-allowed items-center gap-3 rounded-xl px-4 py-3 text-[#aaa]">{icon}<span>{label}</span><span className="ms-auto text-[10px]">{status}</span></span>;
 }
 
 function localize(locale: Locale, fr: string, ar: string, en: string) { return locale === 'fr' ? fr : locale === 'ar' ? ar : en; }

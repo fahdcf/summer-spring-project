@@ -44,7 +44,7 @@ export const baseApi = createApi({
       return headers;
     },
   }),
-  tagTypes: ["Category", "Product", "ProductList", "MarketplaceProduct", "Cart", "Organization"],
+  tagTypes: ["Category", "Product", "ProductList", "MarketplaceProduct", "Cart", "Organization", "Order", "Commission"],
   endpoints: (builder) => ({
     me: builder.query<MeResponse, void>({
       query: () => "/v1/me",

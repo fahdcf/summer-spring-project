@@ -1,10 +1,11 @@
 'use client';
 
 import { UserButton, useUser } from '@clerk/nextjs';
-import { FolderTree, Globe2, LayoutDashboard, Menu, Package, ShoppingCart, UtensilsCrossed } from 'lucide-react';
+import { ClipboardList, FolderTree, Globe2, LayoutDashboard, Menu, Package, ShoppingCart, UtensilsCrossed } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 
 import { type Locale, portalTranslations, supportedLocales } from '@/lib/locales';
+import { useMe } from '@/hooks/useMe';
 import { type PortalKind } from '@/components/portal/PortalSidebar';
 
 type PortalHeaderProps = {
@@ -17,9 +18,12 @@ export function PortalHeader({ locale, onOpenSidebar, portal }: PortalHeaderProp
   const translations = portalTranslations[locale];
   const { user } = useUser();
   const pathname = usePathname();
+  const { data: account } = useMe();
   const organizationName =
-    readOrganizationName(user?.publicMetadata?.organizationName) ?? translations.organizationFallback;
-  const page = getPortalPage(pathname, locale, translations.dashboard, translations.catalog, translations.cart, portal);
+    readOrganizationName(account?.organizationName) ?? translations.organizationFallback;
+  const page = pathname.includes('/orders')
+    ? { title: translations.orders, icon: <ClipboardList className="size-5" /> }
+    : getPortalPage(pathname, locale, translations.dashboard, translations.catalog, translations.cart, portal);
 
   return (
     <header className="sticky top-0 z-20 flex h-[82px] items-center justify-between border-b border-[#eee8e3] bg-white/95 px-4 shadow-[0_4px_18px_rgba(67,43,29,0.035)] backdrop-blur sm:px-7 lg:px-9">

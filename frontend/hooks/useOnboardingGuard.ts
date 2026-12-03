@@ -41,7 +41,7 @@ export function useOnboardingGuard() {
 
   const dashboardPath = getLocalizedPath(
     locale,
-    meQuery.data?.organizationType === 'ESTABLISHMENT'
+    meQuery.data?.role === 'SUPERADMIN' ? '/admin/commission' : meQuery.data?.organizationType === 'ESTABLISHMENT'
       ? '/establishment/dashboard'
       : '/supplier/dashboard',
   );

@@ -7,7 +7,7 @@ import {routing} from "@/i18n/routing";
 const handleI18nRouting = createMiddleware(routing);
 
 const protectedRoutePattern = new RegExp(
-  `^/(?:${locales.join("|")})/(?:onboarding|supplier|establishment)(?:/.*)?$`,
+  `^/(?:${locales.join("|")})/(?:onboarding|supplier|establishment|admin)(?:/.*)?$`,
 );
 
 export default clerkMiddleware(

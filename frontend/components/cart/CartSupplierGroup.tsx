@@ -34,7 +34,7 @@ export function CartSupplierGroup({
           </div>
         </div>
         <p className="text-sm font-bold text-slate-700">
-          {formatMoney(group.subtotal, group.currency, locale)}
+          {group.lines.every((line) => line.currency === group.currency) && formatMoney(group.subtotal, group.currency, locale)}
         </p>
       </header>
       <div className="px-5 sm:px-6">

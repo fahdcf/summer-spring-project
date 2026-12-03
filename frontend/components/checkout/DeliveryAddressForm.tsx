@@ -20,7 +20,7 @@ export function DeliveryAddressForm({ locale = "en", onSaved }: { locale?: Local
   const t = copy(locale);
   const { data: organization, isLoading } = useGetEstablishmentOrganizationQuery();
   const { data: me, isLoading: isMeLoading } = useMeQuery();
-  const [updateAddress, { isLoading: isSaving, isSuccess }] = useUpdateEstablishmentAddressMutation();
+  const [updateAddress, { isLoading: isSaving, isSuccess, isError }] = useUpdateEstablishmentAddressMutation();
   const canEdit = me?.role === "OWNER" || me?.role === "MANAGER";
   const {
     register,
@@ -37,8 +37,10 @@ export function DeliveryAddressForm({ locale = "en", onSaved }: { locale?: Local
   }, [organization?.address, reset]);
 
   const onSubmit = async (values: FormValues) => {
-    const response = await updateAddress(values).unwrap();
-    onSaved?.(response.address ?? values.address);
+    const result = await updateAddress(values);
+    if ("data" in result && result.data) {
+      onSaved?.(result.data.address ?? values.address);
+    }
   };
 
   return (
@@ -59,6 +61,7 @@ export function DeliveryAddressForm({ locale = "en", onSaved }: { locale?: Local
         {isSaving ? <LoaderCircle className="size-4 animate-spin" /> : <Save className="size-4" />}
         {isSaving ? t.saving : t.save}
       </button>
+      {isError ? <p role="alert" className="text-sm text-red-700">{t.error}</p> : null}
       {isSuccess ? <p className="text-sm font-semibold text-green-700">{t.saved}</p> : null}
       {!isMeLoading && !canEdit ? <p className="text-sm text-slate-500">{getReadOnlyLabel(locale)}</p> : null}
     </form>
@@ -72,7 +75,7 @@ function getReadOnlyLabel(locale: Locale) {
 }
 
 function copy(locale: Locale) {
-  if (locale === "fr") return { label: "Adresse de livraison", placeholder: "Saisissez l'adresse de livraison du store", required: "Saisissez une adresse de livraison.", save: "Enregistrer l'adresse", saving: "Enregistrement...", saved: "Adresse enregistrée." };
-  if (locale === "ar") return { label: "عنوان التوصيل", placeholder: "أدخل عنوان توصيل المتجر", required: "أدخل عنوان التوصيل.", save: "حفظ العنوان", saving: "جاري الحفظ...", saved: "تم حفظ العنوان." };
-  return { label: "Delivery address", placeholder: "Enter the store delivery address", required: "Enter a delivery address.", save: "Save address", saving: "Saving...", saved: "Address saved." };
+  if (locale === "fr") return { label: "Adresse de livraison", placeholder: "Saisissez l'adresse de livraison du store", required: "Saisissez une adresse de livraison.", save: "Enregistrer l'adresse", saving: "Enregistrement...", saved: "Adresse enregistrée.", error: "Impossible d’enregistrer cette adresse." };
+  if (locale === "ar") return { label: "عنوان التوصيل", placeholder: "أدخل عنوان توصيل المتجر", required: "أدخل عنوان التوصيل.", save: "حفظ العنوان", saving: "جاري الحفظ...", saved: "تم حفظ العنوان.", error: "تعذر حفظ العنوان." };
+  return { label: "Delivery address", placeholder: "Enter the store delivery address", required: "Enter a delivery address.", save: "Save address", saving: "Saving...", saved: "Address saved.", error: "The address could not be saved." };
 }

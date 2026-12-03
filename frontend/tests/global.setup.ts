@@ -1,5 +1,5 @@
 import { clerkSetup } from '@clerk/testing/playwright';
 
 export default async function globalSetup() {
-  await clerkSetup();
+  if (process.env.PLAYWRIGHT_PUBLIC_ONLY !== '1') await clerkSetup();
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { setRequestLocale } from "next-intl/server";
 
 import { ProductDetailView, type MarketplaceProductDetail } from "@/components/marketplace/ProductDetailView";
 import { defaultLocale, getDirection, isLocale, type Locale } from "@/lib/i18n";
@@ -77,5 +77,5 @@ async function fetchMarketplaceProduct(locale: Locale, id: string) {
 }
 
 function getApiBaseUrl() {
-  return (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080").replace(/\/$/, "");
+  return (process.env.SERVER_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080").replace(/\/$/, "");
 }

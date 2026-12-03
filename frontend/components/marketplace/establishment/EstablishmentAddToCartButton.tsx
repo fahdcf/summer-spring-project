@@ -16,6 +16,7 @@ export function EstablishmentAddToCartButton({
   locale,
 }: EstablishmentAddToCartButtonProps) {
   const [isAdded, setIsAdded] = useState(false);
+  const [error, setError] = useState(false);
   const [addCartItem, { isLoading: isAdding }] = useAddCartItemMutation();
 
   const handleAdd = async () => {
@@ -23,11 +24,12 @@ export function EstablishmentAddToCartButton({
       return;
     }
 
+    setError(false);
     try {
       await addCartItem({ productId, quantity: 1 }).unwrap();
       setIsAdded(true);
     } catch {
-      // The cart page exposes the full error state; keep this compact action usable.
+      setError(true);
     }
   };
 
@@ -46,9 +48,15 @@ export function EstablishmentAddToCartButton({
       type="button"
     >
       <Plus className="size-4" />
-      <span>{getAddToCartLabel(locale, isAdded)}</span>
+      <span aria-live="polite">{error ? getCartErrorLabel(locale) : getAddToCartLabel(locale, isAdded)}</span>
     </button>
   );
+}
+
+export function getCartErrorLabel(locale: Locale) {
+  if (locale === "fr") return "Ajout impossible. Réessayer.";
+  if (locale === "ar") return "تعذرت الإضافة. أعد المحاولة.";
+  return "Could not add item. Retry.";
 }
 
 function getAddToCartLabel(locale: Locale, isAdded: boolean) {

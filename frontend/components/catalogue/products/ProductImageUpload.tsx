@@ -1,6 +1,7 @@
 "use client";
 
 import { ImagePlus, LoaderCircle } from "lucide-react";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -88,7 +89,7 @@ export function ProductImageUpload({ productId, locale, imageUrl, compact = fals
       <div className="shrink-0" dir={locale === "ar" ? "rtl" : "ltr"}>
         <input ref={fileInputRef} accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={isLoading} onChange={handleChange} type="file" />
         <button aria-label={text.choose} className="group relative grid size-[72px] place-items-center overflow-hidden rounded-2xl border border-dashed border-[#e6d9d1] bg-[#fff8f3] text-[#f0521b] transition hover:border-[#f3a180] hover:bg-[#fff1e9]" disabled={isLoading} onClick={() => fileInputRef.current?.click()} title={text.choose} type="button">
-          {previewUrl ? <img alt={text.preview} className="size-full object-cover" src={previewUrl} /> : isLoading ? <LoaderCircle className="size-5 animate-spin" /> : <ImagePlus className="size-5" />}
+          {previewUrl ? <Image alt={text.preview} className="size-full object-cover" height={72} width={72} src={previewUrl} unoptimized /> : isLoading ? <LoaderCircle className="size-5 animate-spin" /> : <ImagePlus className="size-5" />}
           <span className="absolute inset-x-0 bottom-0 translate-y-full bg-[#f0521b]/90 py-1 text-center text-[9px] font-bold text-white transition group-hover:translate-y-0">{text.choose}</span>
         </button>
         {feedback ? <p aria-live="polite" className={feedback.tone === "success" ? "mt-1 max-w-[72px] text-[10px] text-emerald-700" : "mt-1 max-w-[72px] text-[10px] text-red-600"}>{feedback.message}</p> : null}
@@ -100,8 +101,11 @@ export function ProductImageUpload({ productId, locale, imageUrl, compact = fals
     <div className="space-y-2" dir={locale === "ar" ? "rtl" : "ltr"}>
       <div className="flex items-center gap-2">
         {previewUrl ? (
-          <img
+          <Image
             alt={text.preview}
+            height={48}
+            width={48}
+            unoptimized
             className="size-12 rounded-lg border border-[#e8dfd9] object-cover"
             src={previewUrl}
           />
