@@ -2,6 +2,7 @@ package com.b2bvista.backend.infrastructure.persistence.commerce;
 
 import com.b2bvista.backend.domain.model.enums.CommissionStatus;
 import com.b2bvista.backend.domain.model.enums.OrderStatus;
+import com.b2bvista.backend.domain.model.enums.OrderEventActorType;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -47,6 +48,18 @@ public class OrderEntity {
     @Column(name = "commission_status", nullable = false, length = 20)
     private CommissionStatus commissionStatus = CommissionStatus.PENDING;
 
+    @Column(name = "order_number", nullable = false, length = 44)
+    private String orderNumber;
+
+    @Column(name = "delivery_address", columnDefinition = "TEXT")
+    private String deliveryAddress;
+
+    @Column(columnDefinition = "TEXT")
+    private String notes;
+
+    @Column(name = "commission_rate", precision = 7, scale = 6)
+    private BigDecimal commissionRate;
+
     @Column(name = "commission_amount", precision = 12, scale = 2)
     private BigDecimal commissionAmount;
 
@@ -68,9 +81,21 @@ public class OrderEntity {
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<OrderEventLogEntity> eventLogs = new HashSet<>();
 
+    public void recordEvent(OrderStatus newStatus, OrderEventActorType actorType, UserSnapshotEntity actor) {
+        var event = new OrderEventLogEntity();
+        event.setOrder(this);
+        event.setActorType(actorType);
+        event.setActorUserSnapshot(actor);
+        event.setEventType(newStatus.name());
+        eventLogs.add(event);
+    }
+
     @PrePersist
     void prePersist() {
         OffsetDateTime now = OffsetDateTime.now();
+        if (orderNumber == null) {
+            orderNumber = "BV-" + UUID.randomUUID().toString().toUpperCase(java.util.Locale.ROOT);
+        }
         this.createdAt = now;
         this.updatedAt = now;
         if (this.currency == null) {

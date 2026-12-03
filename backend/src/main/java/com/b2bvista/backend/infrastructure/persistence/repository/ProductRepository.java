@@ -74,7 +74,10 @@ public interface ProductRepository extends JpaRepository<ProductEntity, UUID> {
             WHERE p.deleted = false
               AND p.publicationStatus = 'PUBLISHED'
               AND p.active = true
-            ORDER BY p.updatedAt DESC
+              AND p.organization.type = 'SUPPLIER'
+              AND p.organization.status = 'ACTIVE'
+              AND p.organization.deleted = false
+            ORDER BY p.updatedAt DESC, p.id
             """)
     Page<ProductEntity> findPublishedProducts(Pageable pageable);
 
@@ -83,8 +86,11 @@ public interface ProductRepository extends JpaRepository<ProductEntity, UUID> {
             WHERE p.deleted = false
               AND p.publicationStatus = 'PUBLISHED'
               AND p.active = true
+              AND p.organization.type = 'SUPPLIER'
+              AND p.organization.status = 'ACTIVE'
+              AND p.organization.deleted = false
               AND p.organization.id = :organizationId
-            ORDER BY p.updatedAt DESC
+            ORDER BY p.updatedAt DESC, p.id
             """)
     Page<ProductEntity> findPublishedProductsByOrganizationId(
             @Param("organizationId") UUID organizationId,
@@ -96,15 +102,20 @@ public interface ProductRepository extends JpaRepository<ProductEntity, UUID> {
             WHERE p.deleted = false
               AND p.publicationStatus = 'PUBLISHED'
               AND p.active = true
+              AND p.organization.type = 'SUPPLIER'
+              AND p.organization.status = 'ACTIVE'
+              AND p.organization.deleted = false
               AND p.updatedAt >= :sevenDaysAgo
-            ORDER BY p.updatedAt DESC
+            ORDER BY p.updatedAt DESC, p.id
             """)
     List<ProductEntity> findProductsOfWeek(@Param("sevenDaysAgo") OffsetDateTime sevenDaysAgo);
 
     @Query(value = """
             SELECT p.organization_id AS org_id, COUNT(p.id) AS product_count
             FROM products p
-            WHERE p.is_deleted = false
+            JOIN organizations supplier ON supplier.id = p.organization_id
+            WHERE supplier.type = 'SUPPLIER' AND supplier.status = 'ACTIVE' AND supplier.is_deleted = false
+              AND p.is_deleted = false
               AND p.publication_status = 'PUBLISHED'
               AND p.is_active = true
             GROUP BY p.organization_id
@@ -119,6 +130,9 @@ public interface ProductRepository extends JpaRepository<ProductEntity, UUID> {
               AND p.deleted = false
               AND p.publicationStatus = 'PUBLISHED'
               AND p.active = true
+              AND p.organization.type = 'SUPPLIER'
+              AND p.organization.status = 'ACTIVE'
+              AND p.organization.deleted = false
             """)
     Optional<ProductEntity> findPublishedProductById(@Param("productId") UUID productId);
 }

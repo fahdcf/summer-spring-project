@@ -3,6 +3,7 @@ package com.b2bvista.backend.commerce.application;
 import com.b2bvista.backend.commerce.api.CartResponse;
 import com.b2bvista.backend.commerce.api.CartItemRequest;
 import com.b2bvista.backend.commerce.api.UpdateCartItemRequest;
+import com.b2bvista.backend.domain.model.enums.OrganizationStatus;
 import com.b2bvista.backend.domain.model.enums.OrganizationType;
 import com.b2bvista.backend.domain.model.enums.UserRole;
 import com.b2bvista.backend.infrastructure.persistence.commerce.CartEntity;
@@ -64,8 +65,13 @@ public class CartService {
     public CartResponse addItem(CartItemRequest request) {
         TenantData tenant = tenant(true);
         ProductEntity product = availableProduct(request.productId());
-        CartEntity cart = cartRepository.findByOrganizationIdAndOwnerUserId(tenant.organizationId(), tenant.userId())
-                .orElseGet(() -> createCart(tenant));
+        cartRepository.createIfAbsent(tenant.organizationId(), tenant.userId());
+        CartEntity cart = cartRepository.findForUpdate(tenant.organizationId(), tenant.userId()).orElseThrow();
+        for (CartItemEntity existing : cart.getItems()) {
+            if (!existing.getCurrency().equals(product.getCurrency())) {
+                throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "CURRENCY_MISMATCH");
+            }
+        }
 
         CartItemEntity item = cartItemRepository.findByCartIdAndProductId(cart.getId(), product.getId())
                 .orElseGet(() -> {
@@ -78,7 +84,11 @@ public class CartService {
                     cart.getItems().add(created);
                     return created;
         });
-        item.setQuantity(item.getQuantity() + request.normalizedQuantity());
+        int quantity = item.getQuantity() + request.normalizedQuantity();
+        if (quantity > 10_000) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "CART_QUANTITY_LIMIT");
+        }
+        item.setQuantity(quantity);
         cartItemRepository.save(item);
         cart.setUpdatedAt(OffsetDateTime.now());
         cartRepository.save(cart);
@@ -88,6 +98,7 @@ public class CartService {
     @Transactional
     public CartResponse updateItem(UUID itemId, UpdateCartItemRequest request) {
         TenantData tenant = tenant(true);
+        cartRepository.findForUpdate(tenant.organizationId(), tenant.userId()).orElseThrow(this::unavailableCartItem);
         CartItemEntity item = cartItemRepository.findOwnedItem(itemId, tenant.organizationId(), tenant.userId())
                 .orElseThrow(this::unavailableCartItem);
         item.setQuantity(request.quantity());
@@ -99,6 +110,7 @@ public class CartService {
     @Transactional
     public CartResponse removeItem(UUID itemId) {
         TenantData tenant = tenant(true);
+        cartRepository.findForUpdate(tenant.organizationId(), tenant.userId()).orElseThrow(this::unavailableCartItem);
         CartItemEntity item = cartItemRepository.findOwnedItem(itemId, tenant.organizationId(), tenant.userId())
                 .orElseThrow(this::unavailableCartItem);
         CartEntity cart = item.getCart();
@@ -108,18 +120,15 @@ public class CartService {
         return toResponse(cart);
     }
 
-    private CartEntity createCart(TenantData tenant) {
-        CartEntity cart = new CartEntity();
-        cart.setOwnerUserId(tenant.userId());
-        cart.setOrganizationId(tenant.organizationId());
-        return cartRepository.save(cart);
-    }
 
     private ProductEntity availableProduct(UUID productId) {
         ProductEntity product = productRepository.findById(productId)
                 .orElseThrow(() -> unavailableProduct());
         if (product.isDeleted()
                 || !product.isActive()
+                || product.getOrganization().isDeleted()
+                || product.getOrganization().getStatus() != OrganizationStatus.ACTIVE
+                || product.getOrganization().getType() != OrganizationType.SUPPLIER
                 || product.getPublicationStatus() != com.b2bvista.backend.domain.model.enums.PublicationStatus.PUBLISHED) {
             throw unavailableProduct();
         }

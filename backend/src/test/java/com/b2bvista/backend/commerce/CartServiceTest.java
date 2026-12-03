@@ -55,8 +55,7 @@ class CartServiceTest {
         TenantContext.setTenantData(new TenantData(organizationId, OrganizationType.ESTABLISHMENT, UserRole.OWNER, PreferredLocale.FR, userId));
         when(productRepository.findById(product.getId())).thenReturn(Optional.of(product));
         when(localizationRepository.findByProductId(product.getId())).thenReturn(java.util.List.of());
-        when(cartRepository.findByOrganizationIdAndOwnerUserId(organizationId, userId)).thenReturn(Optional.empty());
-        when(cartRepository.save(any(CartEntity.class))).thenReturn(cart);
+        when(cartRepository.findForUpdate(organizationId, userId)).thenReturn(Optional.of(cart));
         when(cartItemRepository.findByCartIdAndProductId(cart.getId(), product.getId())).thenReturn(Optional.empty());
 
         CartResponse response = service.addItem(new CartItemRequest(product.getId(), 2));
@@ -97,6 +96,8 @@ class CartServiceTest {
         OrganizationJpaEntity supplier = new OrganizationJpaEntity();
         supplier.setId(supplierId);
         supplier.setName("Supplier");
+        supplier.setStatus(com.b2bvista.backend.domain.model.enums.OrganizationStatus.ACTIVE);
+        supplier.setType(OrganizationType.SUPPLIER);
         ProductEntity product = new ProductEntity();
         product.setId(productId);
         product.setOrganization(supplier);

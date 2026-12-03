@@ -39,6 +39,9 @@ public class OrderGroupEntity {
     @Column(name = "currency", nullable = false, length = 3)
     private String currency;
 
+    @Column(name = "checkout_key")
+    private UUID checkoutKey;
+
     @Column(name = "placed_at")
     private OffsetDateTime placedAt;
 

@@ -1,92 +1,60 @@
 package com.b2bvista.backend.infrastructure.webhook;
 
-import java.time.OffsetDateTime;
-import java.util.Map;
-
+import com.b2bvista.backend.infrastructure.persistence.repository.UserJpaRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import com.b2bvista.backend.infrastructure.persistence.repository.UserJpaRepository;
-
+import org.springframework.web.bind.annotation.*;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+
+import java.time.OffsetDateTime;
 
 @RestController
 @RequestMapping("/api/webhooks/clerk")
 public class ClerkUserWebhookController {
+    private final UserJpaRepository users;
+    private final ClerkWebhookSignatureVerifier verifier;
+    private final ObjectMapper json;
+    private final String secret;
 
-    private final UserJpaRepository userRepository;
-    private final ClerkWebhookSignatureVerifier signatureVerifier;
-    private final ObjectMapper objectMapper;
-
-    public ClerkUserWebhookController(
-            UserJpaRepository userRepository,
-            ClerkWebhookSignatureVerifier signatureVerifier,
-            ObjectMapper objectMapper
-    ) {
-        this.userRepository = userRepository;
-        this.signatureVerifier = signatureVerifier;
-        this.objectMapper = objectMapper;
+    public ClerkUserWebhookController(UserJpaRepository users, ClerkWebhookSignatureVerifier verifier,
+                                      ObjectMapper json, @Value("${CLERK_WEBHOOK_SECRET:}") String secret) {
+        this.users = users;
+        this.verifier = verifier;
+        this.json = json;
+        this.secret = secret;
     }
 
     @PostMapping("/users")
     public ResponseEntity<Void> handleUserEvent(
-            @RequestHeader("svix-id") String svixId,
-            @RequestHeader("svix-timestamp") String svixTimestamp,
-            @RequestHeader("svix-signature") String svixSignature,
-            @RequestBody String payload
+            @RequestHeader("svix-id") String id,
+            @RequestHeader("svix-timestamp") String timestamp,
+            @RequestHeader("svix-signature") String signatures,
+            @RequestBody byte[] payload
     ) {
-        String secret = System.getenv("CLERK_WEBHOOK_SECRET");
-        if (secret == null || secret.isBlank()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
-        boolean isValid = signatureVerifier.verify(payload, payload, svixTimestamp, svixSignature, secret);
-        if (!isValid) {
+        if (!verifier.verify(payload, id, timestamp, signatures, secret)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        Map<String, Object> event = new java.util.HashMap<>();
+        JsonNode event;
         try {
-            event = objectMapper.readValue(payload, Map.class);
-        } catch (Exception ignored) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-        }
-
-        String type = (String) event.get("type");
-        Map<String, Object> data = (Map<String, Object>) event.get("data");
-        if (data == null) {
+            event = json.readTree(payload);
+        } catch (IllegalArgumentException | tools.jackson.core.JacksonException exception) {
             return ResponseEntity.badRequest().build();
         }
-
-        String clerkUserId = (String) data.get("id");
-        if (clerkUserId == null) {
-            return ResponseEntity.badRequest().build();
-        }
-
-        switch (type) {
-            // The onboarding use case creates the application user together
-            // with its first organization. Creating a default organization
-            // here would incorrectly make a new Clerk account look onboarded.
-            case "user.created", "user.updated" -> {
+        // A Clerk user joins the application through onboarding after sign-up.
+        if ("user.deleted".equals(event.path("type").asText())) {
+            String userId = event.path("data").path("id").asText("");
+            if (userId.isBlank()) {
+                return ResponseEntity.badRequest().build();
             }
-            case "user.deleted" -> deleteUser(clerkUserId);
-            default -> {
-                return ResponseEntity.ok().build();
-            }
+            users.findByClerkUserId(userId).filter(user -> !user.isDeleted()).ifPresent(user -> {
+                user.setDeleted(true);
+                user.setUpdatedAt(OffsetDateTime.now());
+                users.save(user);
+            });
         }
-
         return ResponseEntity.ok().build();
-    }
-
-    private void deleteUser(String clerkUserId) {
-        userRepository.findByClerkUserId(clerkUserId).ifPresent(user -> {
-            user.setDeleted(true);
-            user.setUpdatedAt(OffsetDateTime.now());
-            userRepository.save(user);
-        });
     }
 }

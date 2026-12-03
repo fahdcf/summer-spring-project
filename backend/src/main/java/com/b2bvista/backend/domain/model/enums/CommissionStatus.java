@@ -11,5 +11,7 @@ public enum CommissionStatus {
     DUE,
     PAID,
     WAIVED,
-    FAILED
+    FAILED,
+    EARNED,
+    CANCELLED
 }

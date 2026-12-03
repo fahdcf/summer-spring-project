@@ -2,7 +2,9 @@ package com.b2bvista.backend.infrastructure.security;
 
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
+import org.springframework.http.HttpMethod;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 import org.springframework.security.config.Customizer;
@@ -46,6 +48,7 @@ public class SecurityConfig {
 					"/swagger-ui/**",
 					"/v3/api-docs/**"
 				).permitAll()
+				.requestMatchers(HttpMethod.GET, "/api/v1/marketplace/**").permitAll()
 				.requestMatchers("/api/v1/**").authenticated()
 				.anyRequest().permitAll()
 			)
@@ -57,11 +60,12 @@ public class SecurityConfig {
 	}
 
 	@Bean
-	CorsConfigurationSource corsConfigurationSource() {
+	CorsConfigurationSource corsConfigurationSource(
+			@Value("${APP_FRONTEND_ORIGIN:http://localhost:3000}") String frontendOrigin) {
 		var configuration = new CorsConfiguration();
-		configuration.setAllowedOrigins(List.of("http://localhost:3000"));
+		configuration.setAllowedOrigins(List.of(frontendOrigin));
 		configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-		configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+		configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Idempotency-Key"));
 		configuration.setExposedHeaders(List.of("Location"));
 		configuration.setAllowCredentials(true);
 

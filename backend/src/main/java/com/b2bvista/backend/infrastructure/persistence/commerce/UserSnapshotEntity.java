@@ -2,6 +2,7 @@ package com.b2bvista.backend.infrastructure.persistence.commerce;
 
 import com.b2bvista.backend.domain.model.enums.UserRole;
 import com.b2bvista.backend.domain.model.enums.UserStatus;
+import com.b2bvista.backend.infrastructure.persistence.entity.UserJpaEntity;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -58,6 +59,17 @@ public class UserSnapshotEntity {
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
+
+    public static UserSnapshotEntity fromUser(UserJpaEntity user) {
+        var snapshot = new UserSnapshotEntity();
+        snapshot.setSourceUserId(user.getId());
+        snapshot.setOrganizationId(user.getOrganization().getId());
+        snapshot.setClerkUserId(user.getClerkUserId());
+        snapshot.setRole(user.getRole());
+        snapshot.setStatus(user.getStatus());
+        snapshot.setPreferredLocale(user.getPreferredLocale());
+        return snapshot;
+    }
 
     @PrePersist
     void prePersist() {

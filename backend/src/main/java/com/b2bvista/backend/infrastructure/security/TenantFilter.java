@@ -67,7 +67,7 @@ public class TenantFilter implements Filter {
 
         UserJpaEntity user = userOptional.get();
 
-        if (user.getStatus() != UserStatus.ACTIVE) {
+        if (user.isDeleted() || user.getStatus() != UserStatus.ACTIVE) {
             return;
         }
 
@@ -76,7 +76,7 @@ public class TenantFilter implements Filter {
             return;
         }
 
-        if (organization.getStatus() != OrganizationStatus.ACTIVE) {
+        if (organization.isDeleted() || organization.getStatus() != OrganizationStatus.ACTIVE) {
             return;
         }
 

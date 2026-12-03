@@ -66,6 +66,10 @@ public class ValidationExceptionHandler {
 			? "ONBOARDING_ALREADY_COMPLETED"
 			: "REQUEST_FAILED";
 
+		String reason = exception.getReason();
+		if (reason != null && reason.matches("[A-Z]+(?:_[A-Z]+)+")) {
+			code = reason;
+		}
 		return ResponseEntity.status(exception.getStatusCode())
 			.body(new ApiErrorResponse(code));
 	}

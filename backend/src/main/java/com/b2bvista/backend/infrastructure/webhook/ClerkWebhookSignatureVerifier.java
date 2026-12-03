@@ -3,40 +3,43 @@ package com.b2bvista.backend.infrastructure.webhook;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
-import java.security.InvalidKeyException;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
+import java.security.GeneralSecurityException;
+import java.security.MessageDigest;
+import java.time.Instant;
+import java.util.Base64;
 
 public class ClerkWebhookSignatureVerifier {
-
-    public boolean verify(String payload, String body, String timestamp, String signatureHeader, String secret) {
-        if (payload == null || timestamp == null || signatureHeader == null || secret == null) {
+    public boolean verify(byte[] payload, String id, String timestamp, String signatures, String secret) {
+        if (secret == null || !secret.startsWith("whsec_") || id.isBlank() || id.contains(".")) {
             return false;
         }
-
-        String expectedSignature = createSignatureHeader(timestamp, payload, secret);
-        return constantTimeEquals(signatureHeader, expectedSignature);
-    }
-
-    public String createSignatureHeader(String timestamp, String payload, String secret) {
         try {
-            String signedContent = "v1:" + timestamp + ":" + payload;
+            long sentAt = Long.parseLong(timestamp);
+            long now = Instant.now().getEpochSecond();
+            if (sentAt < now - 300 || sentAt > now + 300) {
+                return false;
+            }
+            byte[] key = Base64.getDecoder().decode(secret.substring("whsec_".length()));
             Mac mac = Mac.getInstance("HmacSHA256");
-            mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
-            return "v1=" + HexFormat.of().formatHex(mac.doFinal(signedContent.getBytes(StandardCharsets.UTF_8)));
-        } catch (NoSuchAlgorithmException | InvalidKeyException e) {
-            throw new IllegalStateException("Failed to create Clerk webhook signature", e);
+            mac.init(new SecretKeySpec(key, "HmacSHA256"));
+            mac.update((id + "." + timestamp + ".").getBytes(StandardCharsets.UTF_8));
+            byte[] expected = mac.doFinal(payload);
+            for (String signature : signatures.split(" ")) {
+                if (signature.startsWith("v1,") && matches(expected, signature.substring(3))) {
+                    return true;
+                }
+            }
+            return false;
+        } catch (IllegalArgumentException | GeneralSecurityException exception) {
+            return false;
         }
     }
 
-    private boolean constantTimeEquals(String left, String right) {
-        if (left == null || right == null) {
+    private boolean matches(byte[] expected, String encoded) {
+        try {
+            return MessageDigest.isEqual(expected, Base64.getDecoder().decode(encoded));
+        } catch (IllegalArgumentException exception) {
             return false;
         }
-        int diff = left.length() ^ right.length();
-        for (int i = 0; i < Math.min(left.length(), right.length()); i++) {
-            diff |= left.charAt(i) ^ right.charAt(i);
-        }
-        return diff == 0;
     }
 }
